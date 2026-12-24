@@ -45,7 +45,7 @@ for (const [p, nama, harga] of [[budi, 'Sejuk Teknik', 85000], [lina, 'Dingin Ja
 ok('KTP tidak bisa diunggah ke folder orang lain', !!(await up(rina.c, 'kyc', `${budi.id}/palsu.jpg`)));
 ok('KTP tidak bisa dibaca orang lain', !!(await rina.c.storage.from('kyc').download(`${budi.id}/ktp.jpg`)).error);
 eq('admin tanpa dua langkah ditolak', await fails(admin.c, 'review_provider', { p_user_id: budi.id, p_approve: true }), 'forbidden');
-const f = await admin.c.auth.mfa.enroll({ factorType: 'totp' }); if (f.error) throw f.error;
+const f = await admin.c.auth.mfa.enroll({ factorType: 'totp', issuer: 'Begawe' }); if (f.error) throw f.error;
 const v = await admin.c.auth.mfa.challengeAndVerify({ factorId: f.data.id, code: totp(f.data.totp.secret) }); if (v.error) throw v.error;
 eq('admin membuka KTP lewat jalur tercatat', (await rpc<unknown[]>(admin.c, 'open_kyc', { p_user_id: budi.id })).length, 1);
 for (const p of [budi, lina]) { await rpc(admin.c, 'review_provider', { p_user_id: p.id, p_approve: true }); await rpc(p.c, 'set_ready', { p_ready: true, p_lat: -2.13, p_lng: 106.139 }); }

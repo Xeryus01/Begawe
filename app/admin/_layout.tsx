@@ -24,7 +24,7 @@ export default function Admin() {
     setErr(null);
     const { data: old } = await supabase.auth.mfa.listFactors();
     for (const f of old?.all.filter((x) => x.status === 'unverified') ?? []) await supabase.auth.mfa.unenroll({ factorId: f.id });
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: APP_NAME });
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: APP_NAME, friendlyName: APP_NAME });
     if (error) return setErr(toAppError(error).message);
     setFactor({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
   }
