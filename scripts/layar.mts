@@ -39,7 +39,7 @@ try {
   await client.goto('http://localhost:8081/pesanan'); await see(client, 'Riwayat'); await shot(client, 'daftar-pesanan');
   await client.goto('http://localhost:8081/cek/pilih'); await tap(client, 'Tukang dan listrik'); await tap(client, 'Ada percikan atau asap'); await see(client, 'Menjauh dulu'); await shot(client, 'bahaya');
   await tukang.goto('http://localhost:8081/penyedia/harga'); await see(tukang, 'Harga Anda'); await shot(tukang, 'harga');
-  await client.goto('http://localhost:8081/admin'); await see(client, 'Verifikasi dua langkah'); await shot(client, 'admin-terkunci');
+  await client.goto('http://localhost:8081/admin'); await see(client, 'Hubungkan Google dulu'); await shot(client, 'admin-terkunci');
   if (errors.length) throw new Error('kesalahan di halaman: ' + errors.join(' | '));
   console.log('SEMUA LAYAR LULUS'); process.exit(0);
 } catch (e) { await shot(client, 'GAGAL-client'); await shot(tukang, 'GAGAL-tukang'); console.log(String(e).slice(0, 900)); console.log('halaman:', errors.slice(0, 5)); console.log('teks client:', (await client.locator('body').innerText()).slice(0, 700)); console.log('teks tukang:', (await tukang.locator('body').innerText()).slice(0, 700)); process.exit(1); }

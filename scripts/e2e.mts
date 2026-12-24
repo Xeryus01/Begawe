@@ -15,6 +15,12 @@ async function login(phone: string) {
   const { data, error } = await c.auth.verifyOtp({ phone, token: '123456', type: 'sms' }); if (error) throw error;
   return { c, id: data.user!.id };
 }
+// Admin memakai akun ber-email (di produksi: Google), karena autentikator Supabase membutuhkannya.
+async function emailLogin() {
+  const c = createClient(URL_, KEY, { auth: { persistSession: false } }), { data, error } = await c.auth.signUp({ email: 'admin@begawe.test', password: randomUUID() });
+  if (error) throw error;
+  return { c, id: data.user!.id };
+}
 const rpc = async <T,>(c: SupabaseClient, f: string, a: object = {}) => { const { data, error } = await c.rpc(f, a); if (error) throw new Error(`${f}: ${error.message}`); return data as T; };
 const fails = async (c: SupabaseClient, f: string, a: object) => (await c.rpc(f, a)).error?.message;
 const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', 'base64');
@@ -32,7 +38,7 @@ async function listen(c: SupabaseClient, topic: string) {
   return { state, got, until: async (f: (g: typeof got) => boolean) => { for (let i = 0; i < 50 && !f(got); i++) await new Promise((r) => setTimeout(r, 100)); return f(got); } };
 }
 
-const rina = await login('628110000001'), budi = await login('628110000002'), admin = await login('628110000003'), lina = await login('628110000004');
+const rina = await login('628110000001'), budi = await login('628110000002'), admin = await emailLogin(), lina = await login('628110000004');
 execFileSync('psql', [DB, '-qc', `insert into public.admins values ('${admin.id}') on conflict do nothing`]);
 await rina.c.from('profiles').update({ full_name: 'Rina' }).eq('id', rina.id);
 

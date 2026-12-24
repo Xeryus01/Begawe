@@ -7,7 +7,7 @@ import { useSession } from '@/lib/session';
 import { rpc, supabase } from '@/lib/supabase';
 import { C } from '@/lib/theme';
 import { ErrorText, Field, H1, LinkButton, Logo, PrimaryButton, Row, T } from '@/ui';
-import Masuk from '../masuk';
+import Masuk, { google } from '../masuk';
 
 const MENU = [['/admin', 'Verifikasi'], ['/admin/pesanan', 'Pesanan'], ['/admin/masalah', 'Masalah'], ['/admin/bantuan', 'Bantuan'], ['/admin/paket', 'Jasa dan paket']] as const;
 export default function Admin() {
@@ -32,6 +32,8 @@ export default function Admin() {
   if (Platform.OS !== 'web' || gate === 'bukan') return <View style={{ padding: 40, gap: 12 }}><H1>Halaman tidak ditemukan</H1><ErrorText text={err} /><Link href="/beranda"><T w={700} c={C.green}>Ke beranda</T></Link></View>;
   if (ready && !session) return <Masuk />;
   if (gate === 'cek') return <View style={{ padding: 40 }}><T>Memeriksa akses...</T></View>;
+  // Supabase memakai email sebagai nama akun di autentikator; akun yang hanya punya nomor HP selalu gagal.
+  if (gate === 'daftar' && !session?.user.email) return <View style={{ padding: 40, gap: 16, width: '100%', maxWidth: 440 }}><H1>Hubungkan Google dulu</H1><T c={C.muted}>Akun admin butuh email untuk verifikasi dua langkah.</T><PrimaryButton label="Hubungkan Google" onPress={() => google(true).catch((e) => setErr(toAppError(e).message))} /><ErrorText text={err} /><LinkButton label="Keluar" onPress={() => supabase.auth.signOut()} /></View>;
   if (gate !== 'masuk') return <View style={{ padding: 40, gap: 16, width: '100%', maxWidth: 440 }}><H1>Verifikasi dua langkah</H1>
     {gate === 'daftar' && !factor ? <><T c={C.muted}>Panel admin wajib memakai aplikasi autentikator, misalnya Google Authenticator.</T><PrimaryButton label="Siapkan" onPress={enroll} /></> : <>
       {factor?.qr ? <><Image source={{ uri: factor.qr }} style={{ width: 200, height: 200 }} accessibilityLabel="Kode QR autentikator" /><T s={13}>Atau ketik kunci: {factor.secret}</T></> : null}
