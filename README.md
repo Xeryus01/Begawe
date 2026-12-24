@@ -33,7 +33,15 @@ Nomor uji lokal: `0811 0000 001` sampai `005`, kodenya `123456`. Di HP, pakai al
 
 GitHub menjalankan semuanya di setiap kiriman. Gambar layarnya ada di artifact `layar`.
 
+## Membagikan uji coba
+
+- Web dan panel admin: Vercel membangun dari `vercel.json`. Alamat dan kunci publik Supabase ada di `.env.production`.
+- Android: `git tag apk-0.1.0 && git push origin apk-0.1.0`, lalu ambil `begawe.apk` di halaman Releases. APK ini memakai kunci debug, jadi hanya untuk uji coba.
+- Peta memakai OpenStreetMap sampai `GOOGLE_MAPS_ANDROID_KEY` diisi saat membangun APK. Di web, lokasi penyedia hanya terkirim selama halamannya terbuka.
+
 ## Memasang di Supabase
+
+Proyek "Begawe" (Singapura) sudah memuat semua migrasi, seed, dan fungsi. Langkah 2 sampai 5 bagian rahasia dan pengaturan masuk diisi di dashboard.
 
 1. Buat proyek (region Singapura), lalu `npx supabase link` dan `npx supabase db push --include-seed`.
 2. Terapkan pengaturan masuk: `npx supabase config push`. Periksa perbedaannya dulu; nomor uji (`test_otp`) dan isian Twilio palsu **tidak boleh** ikut ke produksi.

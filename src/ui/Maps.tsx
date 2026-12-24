@@ -1,19 +1,21 @@
 import { useEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import MapView, { Marker, MarkerAnimated, AnimatedRegion, Polyline } from 'react-native-maps';
 import { distance } from '@/features/tracking/eta';
 import type { LatLng } from '@/lib/types';
 import { C } from '@/lib/theme';
+import Constants from 'expo-constants';
+import * as Osm from './OsmMaps';
 // Tipe pustaka melupakan children, padahal Marker biasa mendukungnya.
 const Moving = MarkerAnimated as unknown as typeof Marker;
 const ll = (p: LatLng) => ({ latitude: p.lat, longitude: p.lng });
 
-export function PinMap({ value, onChange, height = 260 }: { value: LatLng; onChange: (p: LatLng) => void; height?: number }) {
+function GooglePin({ value, onChange, height = 260 }: { value: LatLng; onChange: (p: LatLng) => void; height?: number }) {
   return <MapView style={{ height, borderRadius: 22 }} region={{ ...ll(value), latitudeDelta: 0.008, longitudeDelta: 0.008 }} onPress={(e) => onChange({ lat: e.nativeEvent.coordinate.latitude, lng: e.nativeEvent.coordinate.longitude })}>
     <Marker draggable coordinate={ll(value)} pinColor={C.green} onDragEnd={(e) => onChange({ lat: e.nativeEvent.coordinate.latitude, lng: e.nativeEvent.coordinate.longitude })} />
   </MapView>;
 }
-export function TrackMap({ from, to, line, height = 340 }: { from: LatLng | null; to: LatLng | null; line?: LatLng[]; height?: number }) {
+function GoogleTrack({ from, to, line, height = 340 }: { from: LatLng | null; to: LatLng | null; line?: LatLng[]; height?: number }) {
   const map = useRef<MapView>(null), last = useRef<LatLng | null>(null);
   const at = useRef<AnimatedRegion | null>(null);
   if (from && !at.current) at.current = new AnimatedRegion({ ...ll(from), latitudeDelta: 0, longitudeDelta: 0 });
@@ -34,3 +36,7 @@ export function TrackMap({ from, to, line, height = 340 }: { from: LatLng | null
     {from && at.current ? <Moving coordinate={at.current as never} title="Penyedia" anchor={{ x: 0.5, y: 0.5 }}><View style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 4, borderColor: C.white, backgroundColor: C.green }} /></Moving> : null}
   </MapView>;
 }
+// Google Maps di Android menutup app bila kuncinya tidak ada. iPhone memakai Apple Maps, tanpa kunci.
+const native = Platform.OS === 'ios' || !!Constants.expoConfig?.extra?.googleMaps;
+export const PinMap = native ? GooglePin : Osm.PinMap;
+export const TrackMap = native ? GoogleTrack : Osm.TrackMap;

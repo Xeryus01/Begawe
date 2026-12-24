@@ -12,6 +12,6 @@ const config: ExpoConfig = {
     ['expo-notifications', { icon: './assets/notif.png', color: '#0B6F63' }],
     ['react-native-maps', { androidGoogleMapsApiKey: process.env.GOOGLE_MAPS_ANDROID_KEY, iosGoogleMapsApiKey: process.env.GOOGLE_MAPS_IOS_KEY }],
   ],
-  extra: { eas: { projectId: process.env.EAS_PROJECT_ID } },
+  extra: { googleMaps: !!process.env.GOOGLE_MAPS_ANDROID_KEY, eas: { projectId: process.env.EAS_PROJECT_ID } },
 };
 export default config;

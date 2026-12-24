@@ -28,7 +28,7 @@ try {
   await see(tukang, 'Menunggu client membayar');
   await see(client, /siap datang/); await shot(client, 'bayar'); await tap(client, /^Bayar Rp/); await see(client, /segera berangkat/);
   await see(tukang, 'Pagar hijau'); await shot(tukang, 'berangkat'); await tap(tukang, 'Berangkat'); // label tombol besar ada di paling bawah
-  await see(tukang, 'Saya sudah tiba'); await see(client, /di jalan/); await shot(client, 'di-jalan'); await shot(tukang, 'di-jalan-tukang');
+  await see(tukang, 'Saya sudah tiba'); await see(client, /di jalan/); const peta = client.frameLocator('iframe[title="Peta"]').first(); await peta.locator('.leaflet-marker-icon.to').waitFor(); await peta.locator('.leaflet-marker-icon.from').waitFor(); await peta.locator('.leaflet-tile-loaded').first().waitFor(); await shot(client, 'di-jalan'); await shot(tukang, 'di-jalan-tukang');
   await tap(tukang, 'Saya sudah tiba'); await see(client, 'Sedang dikerjakan');
   await client.getByLabel('Chat penyedia').click(); await client.getByLabel('Tulis pesan').fill('Tolong hubungi 0812 3456 7890'); await client.getByLabel('Kirim', { exact: true }).click(); await see(client, 'berisi nomor atau tautan'); await shot(client, 'peringatan-nomor');
   await tap(client, 'Ubah pesan'); await client.getByLabel('Tulis pesan').fill('Tolong cek remotenya juga'); await client.getByLabel('Kirim', { exact: true }).click(); await see(client, /terkirim/);
