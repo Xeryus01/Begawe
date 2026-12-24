@@ -310,7 +310,7 @@
       "template": "Your code is {{ .Code }}",
       // Controls the minimum amount of time that must pass before sending another sms otp.
       "max_frequency": "60s",
-      "test_otp": { "628110000001": "123456", "628110000002": "123456", "628110000003": "123456", "628110000004": "123456" },
+      "test_otp": { "628110000001": "123456", "628110000002": "123456", "628110000003": "123456", "628110000004": "123456", "628110000005": "123456" },
 
       // Use pre-defined map of phone number to OTP for testing.
       // Keys are the phone number with country code and without the + prefix.
@@ -320,11 +320,12 @@
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
       "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
+        // Isian palsu: CLI mematikan login HP bila tidak ada penyedia SMS. Yang mengirim kode adalah hook send_sms.
+        "enabled": true,
+        "account_sid": "lokal",
+        "message_service_sid": "lokal",
         // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-        "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+        "auth_token": "lokal"
       }
     },
 

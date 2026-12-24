@@ -39,6 +39,7 @@
     "deno": "^2.9.10",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.18",
+    "playwright": "^1.66.1",
     "supabase": "^3.8.0",
     "test-renderer": "^1.3.4",
     "typescript": "~6.0.3"
@@ -52,7 +53,8 @@
     "typecheck": "tsc --noEmit",
     "db:test": "scripts/db-test.sh",
     "fn:test": "deno test --allow-env --node-modules-dir=none supabase/functions",
-    "e2e": "node --experimental-strip-types scripts/e2e.mts"
+    "e2e": "node --experimental-strip-types scripts/e2e.mts",
+    "layar": "node --experimental-strip-types scripts/layar.mts"
   },
   "private": true,
   "jest": {

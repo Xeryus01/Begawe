@@ -26,3 +26,10 @@ jobs:
       - name: siapkan alamat dan kunci lokal
         run: npx supabase status -o env --override-name api.url=API_URL --override-name auth.anon_key=ANON_KEY --override-name db.url=DB_URL | grep -E '^(API_URL|ANON_KEY|DB_URL)=' | tr -d '"' >> "$GITHUB_ENV"
       - run: npm run e2e
+      - name: bangun app untuk uji layar
+        run: EXPO_PUBLIC_SUPABASE_URL=$API_URL EXPO_PUBLIC_SUPABASE_KEY=$ANON_KEY npx expo export --platform web
+      - run: npx playwright install --with-deps chromium
+      - run: npm run layar
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: layar, path: layar }
