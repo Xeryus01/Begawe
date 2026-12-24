@@ -23,3 +23,6 @@ jobs:
       - run: npm ci
       - run: npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,mailpit,postgres-meta
       - run: npx supabase test db
+      - name: siapkan alamat dan kunci lokal
+        run: npx supabase status -o env --override-name api.url=API_URL --override-name auth.anon_key=ANON_KEY --override-name db.url=DB_URL | grep -E '^(API_URL|ANON_KEY|DB_URL)=' | tr -d '"' >> "$GITHUB_ENV"
+      - run: npm run e2e

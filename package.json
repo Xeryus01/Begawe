@@ -51,7 +51,21 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "db:test": "scripts/db-test.sh",
-    "fn:test": "deno test --allow-env --node-modules-dir=none supabase/functions"
+    "fn:test": "deno test --allow-env --node-modules-dir=none supabase/functions",
+    "e2e": "node --experimental-strip-types scripts/e2e.mts"
   },
-  "private": true
+  "private": true,
+  "jest": {
+    "preset": "jest-expo",
+    "setupFiles": [
+      "./jest.setup.ts"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/supabase/"
+    ],
+    "transformIgnorePatterns": [
+      "/node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|phosphor-react-native|standard-navigation|@supabase/.*))"
+    ]
+  }
 }

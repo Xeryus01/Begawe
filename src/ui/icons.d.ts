@@ -1,0 +1,22 @@
+// Berkas sumber Phosphor tidak lolos pemeriksaan tipe, jadi tipenya ditulis di sini.
+import type { IconProps } from 'phosphor-react-native'; import type { ComponentType } from 'react'; type I = ComponentType<IconProps>;
+export const Back: I;
+export const Help: I;
+export const Home: I;
+export const Orders: I;
+export const User: I;
+export const Tag: I;
+export const Pin: I;
+export const Clock: I;
+export const Camera: I;
+export const Chat: I;
+export const Shield: I;
+export const Star: I;
+export const Right: I;
+export const Power: I;
+export const Minus: I;
+export const Plus: I;
+export const Check: I;
+export const Send: I;
+export const Nav: I;
+export const Warn: I;
