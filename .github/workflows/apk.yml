@@ -1,12 +1,12 @@
-# APK uji coba. Kirim tag "apk-..." untuk membuatnya; hasilnya ada di halaman Releases.
+# APK uji coba. Dibuat setiap isi app berubah; hasilnya ada di bagian Artifacts pada halaman build (perlu masuk GitHub).
 # shortcut: ditandatangani kunci debug bawaan, hanya untuk uji coba. Pakai kunci sendiri (EAS) sebelum Play Store.
 name: apk
-on: { push: { tags: ['apk-*'] } }
-permissions: { contents: write }
+on:
+  push: { branches: [main, tahap-1], paths: ['app/**', 'src/**', 'assets/**', 'app.config.ts', 'package-lock.json', '.env.production', '.github/workflows/apk.yml'] }
+permissions: { contents: read }
 jobs:
   apk:
     runs-on: ubuntu-latest
-    env: { GH_TOKEN: '${{ github.token }}' }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -22,4 +22,5 @@ jobs:
           $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt2 dump badging begawe.apk | grep -E "^package|sdkVersion|uses-permission|native-code"
           unzip -l begawe.apk | grep -E "index.android.bundle|Total|files$"
           unzip -p begawe.apk assets/index.android.bundle | grep -ac lsmstpvglpexjubzobsy
-      - run: gh release create "$GITHUB_REF_NAME" begawe.apk --prerelease --title "Begawe uji coba" --notes "APK uji coba untuk Android. Pembayaran masih simulasi."
+      - uses: actions/upload-artifact@v7
+        with: { path: begawe.apk, archive: false, retention-days: 90 }

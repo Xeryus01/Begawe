@@ -36,7 +36,7 @@ GitHub menjalankan semuanya di setiap kiriman. Gambar layarnya ada di artifact `
 ## Membagikan uji coba
 
 - Web dan panel admin: Vercel membangun dari `vercel.json`. Alamat dan kunci publik Supabase ada di `.env.production`.
-- Android: `git tag apk-0.1.0 && git push origin apk-0.1.0`, lalu ambil `begawe.apk` di halaman Releases. APK ini memakai kunci debug, jadi hanya untuk uji coba.
+- Android: GitHub membuat `begawe.apk` setiap isi app berubah. Buka Actions, pilih build `apk` terbaru, lalu unduh dari Artifacts. APK ini memakai kunci debug, jadi hanya untuk uji coba.
 - Peta memakai OpenStreetMap sampai `GOOGLE_MAPS_ANDROID_KEY` diisi saat membangun APK. Di web, lokasi penyedia hanya terkirim selama halamannya terbuka.
 
 ## Memasang di Supabase
