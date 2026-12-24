@@ -29,6 +29,7 @@ jobs:
       - name: bangun app untuk uji layar
         run: EXPO_PUBLIC_SUPABASE_URL=$API_URL EXPO_PUBLIC_SUPABASE_KEY=$ANON_KEY npx expo export --platform web
       - run: npx playwright install --with-deps chromium
+      - run: sleep 60 # nomor uji dipakai lagi; kode hanya boleh diminta sekali per menit
       - run: npm run layar
       - if: always()
         uses: actions/upload-artifact@v4

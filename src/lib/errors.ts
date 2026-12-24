@@ -26,7 +26,7 @@ const TEXT: Record<string, string> = {
   no_visit_price: 'Isi harga kunjungan cek di menu Harga dulu.',
   invalid_stars: 'Pilih 1 sampai 5 bintang.',
   already_reviewed: 'Anda sudah memberi bintang. Terima kasih.',
-  otp_limit: 'Terlalu sering meminta kode. Coba lagi 15 menit lagi.',
+  otp_limit: 'Terlalu sering meminta kode. Tunggu 1 menit. Bila masih belum bisa, coba 15 menit lagi.',
   otp_failed: 'Kode belum terkirim. Coba lagi, atau masuk dengan Google.',
   otp_wrong: 'Kode salah atau sudah kedaluwarsa. Periksa lagi atau kirim ulang.',
   offline: 'Tidak ada internet. Sambungkan, lalu coba lagi.',
