@@ -50,7 +50,8 @@
     "web": "expo start --web",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "db:test": "scripts/db-test.sh"
+    "db:test": "scripts/db-test.sh",
+    "fn:test": "deno test --allow-env --node-modules-dir=none supabase/functions"
   },
   "private": true
 }
