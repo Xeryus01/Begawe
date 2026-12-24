@@ -1,0 +1,25 @@
+begin;
+\ir helpers.psql
+select plan(11);
+select t.person(1, 'Rina'); select t.worker(2, 'Sejuk', t.ac(), 85000, -2.13, 106.139);
+select t.order_to(1, 'awaiting_confirmation');
+select results_eq('select user_id, kind from public.notifications order by id', $$ values (t.id(2), 'order_new'), (t.id(1), 'order_accepted'), (t.id(2), 'order_scheduled'), (t.id(1), 'order_on_the_way'), (t.id(1), 'order_done') $$, 'satu notifikasi per tahap ke orang yang benar');
+select private.remind(); select is((select count(*)::int from public.notifications where kind = 'confirm_reminder'), 0, 'belum 24 jam belum diingatkan');
+update public.orders set status_since = now() - interval '25 hours'; select private.remind(); select private.remind();
+select is((select count(*)::int from public.notifications where kind = 'confirm_reminder'), 1, 'diingatkan sekali');
+delete from public.notifications; select t.be(1);
+insert into public.messages(id, thread_id, body) select gen_random_uuid(), id, 'halo' from public.threads;
+select t.root();
+select results_eq('select user_id, kind from public.notifications', $$ values (t.id(2), 'message_new') $$, 'pengirim tidak menerima notifikasinya sendiri');
+delete from public.notifications; select t.order_to(2, 'awaiting_provider'); delete from public.notifications; select t.be(2); select public.respond_order(t.id(1002), false); select t.root();
+select results_eq('select user_id, kind from public.notifications', $$ values (t.id(1), 'order_declined') $$, 'client diberi tahu saat ditolak');
+delete from public.notifications; select t.order_to(3, 'scheduled'); delete from public.notifications; select t.be(2); select public.cancel_order(t.id(1003)); select t.root();
+select results_eq('select user_id, kind from public.notifications', $$ values (t.id(1), 'order_cancelled') $$, 'pembatalan memberi tahu pihak lain');
+select t.be(2); select is((select count(*)::int from public.notifications), 0, 'hanya melihat notifikasi sendiri');
+select public.register_push_token('ExponentPushToken[a]'); select t.be(1); select public.register_push_token('ExponentPushToken[a]'); select t.root();
+select results_eq('select user_id from public.push_tokens', $$ values (t.id(1)) $$, 'HP yang ganti akun hanya milik akun terakhir');
+select ok(public.otp_allowed('+62811') and public.otp_allowed('+62811') and public.otp_allowed('+62811') and not public.otp_allowed('+62811'), 'kiriman kode keempat ditolak');
+select ok(public.otp_allowed('+62812'), 'nomor lain tidak terpengaruh');
+select t.be(1); select throws_ok('select public.otp_allowed(''+62813'')', '42501', null, 'app tidak bisa memanggil penghitung kode');
+select * from finish();
+rollback;

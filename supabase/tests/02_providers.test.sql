@@ -1,0 +1,38 @@
+begin;
+\ir helpers.psql
+select plan(20);
+select t.person(1, 'Budi'); select t.person(2, 'Lina'); select t.person(9, 'Admin'); insert into public.admins values (t.id(9));
+create function t.submit(n int, harga int default 85000) returns void language sql as $$
+  select public.submit_provider(t.photo(n, 'ktp'), t.photo(n, 'muka'), -2.13, 106.13, jsonb_build_array(jsonb_build_object('service_id', t.ac(), 'price', harga))) $$;
+grant execute on function t.submit to authenticated;
+update auth.users set phone_confirmed_at = null where id = t.id(2);
+select t.be(2);
+select throws_ok('select t.submit(2)', 'P0001', 'phone_required', 'mendaftar tanpa nomor HP terverifikasi ditolak');
+select t.be(1);
+select throws_ok('select t.submit(1, 0)', 'P0001', 'invalid_price', 'harga nol ditolak');
+select throws_ok('select t.submit(1, -5)', 'P0001', 'invalid_price', 'harga negatif ditolak');
+select throws_ok('select t.submit(2)', 'P0001', 'photos_required', 'memakai berkas orang lain ditolak');
+select lives_ok('select t.submit(1)', 'mendaftar berhasil');
+select results_eq('select verification::text, is_ready from public.providers', $$ values ('pending', false) $$, 'penyedia baru berstatus pending');
+select throws_ok('select public.set_ready(true)', 'P0001', 'not_verified', 'pending tidak bisa siap begawe');
+select throws_ok('select public.review_provider(t.id(1), true)', 'P0001', 'forbidden', 'penyedia tidak bisa menyetujui diri sendiri');
+select throws_ok('update public.providers set verification = ''approved''', '42501', null, 'mengubah status langsung ditolak');
+select throws_ok('select * from public.kyc_documents', '42501', null, 'tidak ada yang membaca KTP langsung');
+select t.be(2);
+select is_empty('select 1 from public.provider_locations', 'pengguna lain tidak membaca lokasi persis');
+select throws_ok('select * from public.open_kyc(t.id(1))', 'P0001', 'forbidden', 'bukan admin tidak bisa membuka KTP');
+select t.be(9);
+select throws_ok('select public.review_provider(t.id(1), true)', 'P0001', 'forbidden', 'admin tanpa dua langkah ditolak');
+select t.be(9, 'aal2');
+select throws_ok('select public.review_provider(t.id(1), false, '' '')', 'P0001', 'reason_required', 'penolakan tanpa alasan ditolak');
+select isnt_empty('select * from public.open_kyc(t.id(1))', 'admin membuka KTP');
+select is((select count(*)::int from public.kyc_access_log), 1, 'akses KTP tercatat');
+select public.review_provider(t.id(1), false, 'Foto buram');
+select t.be(1); select t.submit(1);
+select results_eq('select verification::text, reject_reason from public.providers', $$ values ('pending', null::text) $$, 'mendaftar ulang kembali pending');
+select t.be(9, 'aal2'); select public.review_provider(t.id(1), true); select t.be(1);
+select lives_ok('select public.set_ready(true, -2.14, 106.14)', 'yang disetujui bisa siap begawe');
+select throws_ok('select t.submit(1)', 'P0001', 'already_verified', 'yang sudah disetujui tidak mendaftar ulang');
+select throws_ok('select public.set_ready(true, 999, 0)', 'P0001', 'location_required', 'titik tidak masuk akal ditolak');
+select * from finish();
+rollback;

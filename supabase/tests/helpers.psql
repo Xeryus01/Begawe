@@ -1,0 +1,40 @@
+-- Dipakai setiap berkas tes lewat \ir. Semua dibuang oleh rollback.
+create extension if not exists pgtap with schema extensions;
+create schema t;
+create function t.id(n int) returns uuid language sql immutable as $$ select ('d0000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
+create function t.be(n int, aal text default 'aal1') returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', t.id(n), 'role', 'authenticated', 'aal', aal)::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+create function t.root() returns void language plpgsql as $$ begin perform set_config('request.jwt.claims', '', true); perform set_config('role', session_user::text, true); end $$;
+create function t.person(n int, nama text) returns void language sql as $$
+  insert into auth.users(id, phone, phone_confirmed_at, raw_user_meta_data) values (t.id(n), '62800000' || lpad(n::text, 4, '0'), now(), jsonb_build_object('full_name', nama)) $$;
+create function t.worker(n int, nama text, service uuid, harga int, lat float8, lng float8) returns void language plpgsql as $$
+begin
+  perform t.person(n, nama);
+  insert into public.providers(user_id, verification, is_ready) values (t.id(n), 'approved', true);
+  perform private.put_location(t.id(n), lat, lng);
+  insert into public.provider_prices values (t.id(n), service, harga);
+end $$;
+create function t.ac() returns uuid language sql immutable as $$ select 'a0000000-0000-4000-8000-000000000001'::uuid $$;
+create function t.photo(n int, f text default 'x') returns text language sql immutable as $$ select t.id(n) || '/' || f || '.jpg' $$;
+-- Pesanan nomor k dari client 1 ke penyedia 2, dibawa sampai status tertentu.
+create function t.order_to(k int, target text) returns uuid language plpgsql as $$
+declare v uuid := t.id(1000 + k); s text;
+begin
+  perform t.be(1);
+  perform public.create_order(v, t.ac(), t.id(2), (select 85000), -2.13, 106.13, 'Bukit Intan', 'Jalan Mawar 1');
+  if target = 'awaiting_provider' then perform t.root(); return v; end if;
+  perform t.be(2); perform public.respond_order(v, true);
+  if target = 'awaiting_payment' then perform t.root(); return v; end if;
+  perform t.be(1); perform public.simulate_payment(v); perform t.be(2);
+  foreach s in array array['scheduled','on_the_way','arrived'] loop
+    exit when s = target;
+    perform public.advance_order(v, s::public.order_status, -2.13, 106.13, t.photo(2));
+  end loop;
+  if target = 'completed' then perform t.be(1); perform public.confirm_order(v); end if;
+  perform t.root(); return v;
+end $$;
+grant usage on schema t to anon, authenticated;
+grant execute on all functions in schema t to anon, authenticated;

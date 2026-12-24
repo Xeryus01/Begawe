@@ -1,0 +1,32 @@
+begin;
+\ir helpers.psql
+select plan(12);
+select t.worker(1, 'A', t.ac(), 80000, -2.130, 106.166); select t.worker(2, 'B', t.ac(), 100000, -2.130, 106.139);
+select t.worker(3, 'C', t.ac(), 60000, -2.130, 106.265); select t.worker(4, 'D', t.ac(), 50000, -2.130, 106.139); select t.worker(5, 'E', t.ac(), 50000, -2.130, 106.139);
+update public.providers set is_ready = false where user_id = t.id(4); update public.providers set verification = 'pending' where user_id = t.id(5);
+select set_config('role', 'anon', true);
+select results_eq('select name from public.search_providers(t.ac(), -2.13, 106.13, ''cheapest'')', array['A','B'], 'termurah: A lalu B, sisanya tersaring');
+select results_eq('select name from public.search_providers(t.ac(), -2.13, 106.13, ''nearest'')', array['B','A'], 'terdekat: B lalu A');
+select ok((select bool_and(distance_m % 500 = 0) from public.search_providers(t.ac(), -2.13, 106.13)), 'jarak kelipatan 500 m');
+select ok((select bool_and(abs(approx_lat / 0.005 - round(approx_lat / 0.005)) < 1e-6 and abs(approx_lng / 0.005 - round(approx_lng / 0.005)) < 1e-6) from public.search_providers(t.ac(), -2.13, 106.13)), 'titik disamarkan');
+select isnt((select reason from public.search_providers(t.ac(), -2.13, 106.13) limit 1), null, 'alasan selalu terisi');
+select throws_ok('select * from public.search_providers(t.ac(), null, null)', 'P0001', 'location_required', 'tanpa lokasi ditolak');
+select throws_ok('select * from public.provider_locations', '42501', null, 'tamu tidak membaca tabel lokasi');
+select t.be(1);
+select results_eq('select name from public.search_providers(t.ac(), -2.13, 106.13)', array['B'], 'tidak menemukan diri sendiri');
+select t.root();
+update public.providers set rating_avg = 5, rating_count = 2 where user_id = t.id(1); update public.providers set rating_avg = 4.5, rating_count = 10 where user_id = t.id(2);
+select results_eq('select name from public.search_providers(t.ac(), -2.13, 106.13, ''rating'')', array['A','B'], 'urut rating');
+update public.services set active = false where id = t.ac();
+select is_empty('select * from public.search_providers(t.ac(), -2.13, 106.13)', 'jasa nonaktif tidak tampil');
+update public.services set active = true where id = t.ac();
+-- 2.000 penyedia acak
+insert into auth.users(id, phone) select gen_random_uuid(), 'x' || g from generate_series(1, 2000) g;
+insert into public.providers(user_id, verification, is_ready) select id, 'approved', true from auth.users where phone like 'x%';
+insert into public.provider_prices select user_id, t.ac(), 50000 + (random() * 100000)::int from public.providers on conflict do nothing;
+do $$ declare r record; begin for r in select id from auth.users where phone like 'x%' loop perform private.put_location(r.id, -2.3 + random() * 0.4, 105.9 + random() * 0.4); end loop; end $$;
+analyze;
+select performs_ok('select * from public.search_providers(t.ac(), -2.13, 106.13)', 500, '2.000 penyedia di bawah 500 ms');
+select is((select count(*)::int from public.search_providers(t.ac(), -2.13, 106.13)), 20, 'paling banyak 20 hasil');
+select * from finish();
+rollback;

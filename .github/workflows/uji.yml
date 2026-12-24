@@ -1,0 +1,25 @@
+name: uji
+on: { push: { branches: ['**'] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test -- --ci
+      - run: npx deno test --allow-env supabase/functions
+      - run: npx expo export --platform web
+  database:
+    runs-on: ubuntu-latest
+    env: { SEND_SMS_HOOK_SECRET: 'v1,whsec_cmFoYXNpYS11amkteWFuZy1jdWt1cC1wYW5qYW5nLTEyMw==' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,mailpit,postgres-meta
+      - run: npx supabase test db
