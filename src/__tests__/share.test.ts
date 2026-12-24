@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
-import { onLocations, startSharing } from '@/features/tracking/shareLocation';
+import { onLocations, startSharing, stopSharing } from '@/features/tracking/shareLocation';
 import { AppError } from '@/lib/errors';
 import { rpc } from '@/lib/supabase';
 jest.mock('@/lib/supabase', () => ({ rpc: jest.fn() }));
@@ -28,4 +28,9 @@ test('sinyal hilang: tetap berjalan; akun keluar: berhenti', async () => {
   await startSharing('o'); L.hasStartedLocationUpdatesAsync.mockResolvedValue(true);
   call.mockRejectedValueOnce(new AppError('offline')); await onLocations(at); expect(L.stopLocationUpdatesAsync).not.toHaveBeenCalled();
   call.mockRejectedValueOnce(new AppError('auth_required')); await onLocations(at); expect(L.stopLocationUpdatesAsync).toHaveBeenCalled();
+});
+test('membuka pekerjaan lain tidak menghentikan lokasi pesanan yang sedang dijalani', async () => {
+  await startSharing('sedang-jalan'); L.hasStartedLocationUpdatesAsync.mockResolvedValue(true);
+  await stopSharing('pekerjaan-lain'); expect(L.stopLocationUpdatesAsync).not.toHaveBeenCalled();
+  await stopSharing('sedang-jalan'); expect(L.stopLocationUpdatesAsync).toHaveBeenCalledTimes(1);
 });

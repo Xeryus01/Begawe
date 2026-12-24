@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ageText, eta } from '@/features/tracking/eta';
@@ -35,7 +35,7 @@ export default function Detail() {
   useEffect(() => { if (o?.status !== 'awaiting_provider') return; const t = setInterval(() => tick((n) => n + 1), 10000); return () => clearInterval(t); }, [o?.status]);
   const act = async (f: () => Promise<unknown>) => { setBusy(true); setErr(null); try { await f(); } catch (e) { setErr(toAppError(e).message); } finally { await reload(); setBusy(false); } };
   if (!me || !o || !data) return <Screen title="Pesanan"><ListState state={me ? state : 'ok'} empty={!me} emptyText="Masuk untuk melihat pesanan ini." onRetry={reload} /></Screen>;
-  if (me === o.provider_id) { router.replace(`/pekerjaan/${id}`); return null; }
+  if (me === o.provider_id) return <Redirect href={`/pekerjaan/${id}`} />;
 
   const left = Math.max(0, 10 - Math.floor((Date.now() - Date.parse(o.status_since)) / 60000));
   const live = o.status === 'on_the_way' && track.point, e = live && track.route ? eta(track.point!, track.route) : null, stale = track.ageSeconds > 300;

@@ -77,8 +77,8 @@ export const Field = ({ label, style, ...p }: TextInputProps & { label: string }
   <View style={{ gap: 7 }}><T w={700}>{label}</T><TextInput accessibilityLabel={label} placeholderTextColor={C.muted} {...p} style={[{ minHeight: 54, borderRadius: 18, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.white, paddingHorizontal: 16, paddingVertical: 12, fontFamily: F[500], fontSize: 16.5, color: C.ink }, style]} /></View>
 );
 export function Choice({ items, value, onPick }: { items: { id: string; label: string }[]; value: string | null; onPick: (id: string) => void }) {
-  return <Row gap={8} style={{ flexWrap: 'wrap' }}>{items.map((x) => { const on = x.id === value; return (
-    <Pressable key={x.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onPick(x.id)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 16, borderWidth: 2, borderColor: on ? C.green : C.line, backgroundColor: on ? C.tint : C.white }}><T w={700} c={on ? C.deep : C.ink}>{x.label}</T></Pressable>); })}</Row>;
+  return <Row gap={6} style={{ flexWrap: 'wrap' }}>{items.map((x) => { const on = x.id === value; return (
+    <Pressable key={x.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onPick(x.id)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 13, borderRadius: 16, borderWidth: 2, borderColor: on ? C.green : C.line, backgroundColor: on ? C.tint : C.white }}><T w={700} c={on ? C.deep : C.ink}>{x.label}</T></Pressable>); })}</Row>;
 }
 export function PriceStepper({ value, onChange, step = 5000, min = 5000 }: { value: number; onChange: (n: number) => void; step?: number; min?: number }) {
   const b = (label: string, n: number, icon: ReactNode) => <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={n < min} onPress={() => onChange(n)} style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: C.tint, alignItems: 'center', justifyContent: 'center', opacity: n < min ? 0.4 : 1 }}>{icon}</Pressable>;

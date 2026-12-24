@@ -1,5 +1,5 @@
 import { randomUUID } from 'expo-crypto';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { startSharing, stopSharing } from '@/features/tracking/shareLocation';
@@ -31,10 +31,10 @@ export default function Pekerjaan() {
   useTopic(me ? `user:${me}` : null, (_, p) => { if (!p.id || p.id === id) void reload(); });
   const o = data?.o, going = o?.status === 'on_the_way' && o.provider_id === me;
   // Termasuk saat app dibuka lagi di tengah jalan.
-  useEffect(() => { if (going) void startSharing(id).then(setShare); else if (o) void stopSharing(); }, [going, !!o, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (going) void startSharing(id).then(setShare); else if (o) void stopSharing(id); }, [going, !!o, id]); // eslint-disable-line react-hooks/exhaustive-deps
   const act = async (f: () => Promise<unknown>) => { setBusy(true); setErr(null); try { await f(); } catch (e) { setErr(toAppError(e).message); } finally { await reload(); setBusy(false); } };
   if (!me || !o || !data) return <Screen title="Pekerjaan"><ListState state={me ? state : 'ok'} empty={!me} emptyText="Masuk untuk melihat pekerjaan ini." onRetry={reload} /></Screen>;
-  if (o.client_id === me) { router.replace(`/pesanan/${id}`); return null; }
+  if (o.client_id === me) return <Redirect href={`/pesanan/${id}`} />;
 
   const next = providerAction(o.status), step = { scheduled: 0, on_the_way: 1, arrived: 2, awaiting_confirmation: 3, completed: 3 }[o.status as 'scheduled'];
   const maju = () => act(async () => {

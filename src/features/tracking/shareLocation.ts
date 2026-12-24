@@ -32,7 +32,9 @@ export async function startSharing(orderId: string): Promise<'on' | 'denied'> {
     return 'on';
   } catch (e) { console.warn('lokasi tidak bisa dibagikan', e); return 'denied'; }
 }
-export async function stopSharing() {
+// Dengan orderId: hanya berhenti bila memang pesanan itu yang sedang dibagikan.
+export async function stopSharing(orderId?: string) {
+  if (orderId && await AsyncStorage.getItem(KEY) !== orderId) return;
   await AsyncStorage.removeItem(KEY);
   try { if (await Location.hasStartedLocationUpdatesAsync(TASK)) await Location.stopLocationUpdatesAsync(TASK); } catch { /* belum pernah dimulai */ }
 }
